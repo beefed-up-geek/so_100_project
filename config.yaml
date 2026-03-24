@@ -1,0 +1,95 @@
+# SO-100 Gamepad Teleop Configuration
+# ====================================
+
+# Robot configuration
+robots:
+  right_arm:
+    port: "/dev/tty.usbmodem5AAF2182351"
+    robot_id: "gty_right_arm"
+  left_arm:
+    port: "/dev/tty.usbmodem5AB90660061"
+    robot_id: "gty_left_arm"
+
+# URDF
+urdf_path: "lerobot_assets/so101_new_calib.urdf"
+target_frame: "gripper_frame_link"
+
+# Joint names (order matters — matches URDF joint ordering)
+joints:
+  - "shoulder_pan"
+  - "shoulder_lift"
+  - "elbow_flex"
+  - "wrist_flex"
+  - "wrist_roll"
+
+# Joint limits (degrees) — derived from calibration range_min/range_max
+# Uses the conservative (smaller) range across both arms
+joint_limits:
+  shoulder_pan:   [-112.0, 112.0]
+  shoulder_lift:  [-104.0, 104.0]
+  elbow_flex:     [-96.0,   96.0]
+  wrist_flex:     [-89.0,   89.0]
+  wrist_roll:     [-180.0, 180.0]
+
+# IK settings
+ik:
+  controlled_joints:       # Joints free for 2D IK (shoulder_lift + elbow_flex)
+    - "shoulder_lift"
+    - "elbow_flex"
+
+# Startup pose (arm straightened vertically)
+startup:
+  shoulder_pan: 0.0
+  shoulder_lift: 0.0
+  elbow_flex: 0.0
+  wrist_flex: 40.0           # default wrist_flex angle
+  gripper_init: 50.0        # gripper value at startup (0=closed, 100=open)
+  duration: 2.0             # seconds to reach startup/shutdown pose
+
+# Shutdown pose (both arms return to this on exit)
+shutdown:
+  shoulder_pan: 3.8
+  shoulder_lift: -105.4
+  elbow_flex: 96.4
+  wrist_flex: 66.3
+  wrist_roll: 6.0
+  gripper: 49.8
+  duration: 2.0
+
+# Control loop
+control:
+  fps: 30
+  pos_step: 0.001          # m/tick for button-based movement (R1/R2)
+  axis_scale: 0.002        # m/tick at full joystick deflection
+  wrist_flex_step: 1.0     # degrees/tick for wrist_flex control
+  wrist_roll_step: 1.5     # degrees/tick for wrist_roll control
+  wrist_roll_limit: 120.0  # max wrist_roll range from initial position (±degrees)
+  gripper_step: 2.0        # degrees/tick for gripper control
+  shoulder_pan_scale: 1.0  # degrees/tick at full right stick X deflection
+
+# PlayStation DualSense gamepad mapping (pygame on macOS)
+# Verified via gamepad_mapper.py
+gamepad:
+  deadzone: 0.1
+  trigger_threshold: 0.0   # L2/R2 trigger activation threshold (neutral = -1.0)
+
+  # Axes (index)
+  left_stick_x: 0
+  left_stick_y: 1
+  right_stick_x: 2
+  right_stick_y: 3         # forward = negative, backward = positive
+  l2_trigger: 4            # axis, -1.0 (released) to +1.0 (fully pressed)
+  r2_trigger: 5            # axis, -1.0 (released) to +1.0 (fully pressed)
+
+  # Buttons (index)
+  cross: 0
+  circle: 1
+  square: 2
+  triangle: 3
+  share: 4
+  ps: 5
+  options: 6
+  l3: 7
+  r3: 8
+  l1: 9
+  r1: 10
